@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | Balkrushna Tade Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/jpeg" sizes="32x32" href="Krishna.jpeg">
+</head>
+<body>
+
+    <!-- Top Navigation Bar & Admin Controls -->
+    <div class="top-navbar">
+        <div class="nav-links">
+            <a href="index.html" class="active-link"><i class="fas fa-home"></i> Home</a>
+            <a href="about.html" class=""><i class="fas fa-user"></i> About & Skills</a>
+            <a href="education.html" class=""><i class="fas fa-graduation-cap"></i> Education & Experience</a>
+            <a href="projects.html" class=""><i class="fas fa-laptop-code"></i> Projects</a>
+            <a href="contact.html" class=""><i class="fas fa-envelope"></i> Contact</a>
+        </div>
+
+        <div class="admin-controls">
+            <button id="login-btn" class="btn-small" onclick="openLoginModal()">
+                <i class="fas fa-lock"></i> Admin Login
+            </button>
+            <button id="save-btn" class="btn-small admin-only" onclick="saveSiteChanges()">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+            <button id="reset-btn" class="btn-small btn-danger admin-only" onclick="resetSiteChanges()">
+                <i class="fas fa-undo"></i> Reset
+            </button>
+            <button id="logout-btn" class="btn-small btn-danger admin-only" onclick="logoutAdmin()">
+                <i class="fas fa-sign-out-alt"></i> Exit Edit
+            </button>
+        </div>
+    </div>
+
+    <!-- Sidebar Profile & Navigation -->
+    <header>
+        <div class="user">
+            <img src="Krishna.jpeg" id="profile-img" alt="Balkrushna Tade" title="Click in Edit Mode to switch between Krishna.jpeg and Krishna1.jpeg" onclick="toggleProfilePhoto()">
+            <h3 class="name" data-editable="true" id="edit-name">Balkrushna S. Tade</h3>
+            <p class="post" data-editable="true" id="edit-role">Freelance Data Analyst & Software Developer</p>
+            <p class="post" data-editable="true" id="edit-dept">B.Tech (Completed) — Electronics & CS Engineering</p>
+        </div>
+
+        <nav class="navbar">
+            <ul>
+                <li><a href="index.html" class="active-link">Home</a></li>
+                <li><a href="about.html" class="">About & Skills</a></li>
+                <li><a href="education.html" class="">Education & Experience</a></li>
+                <li><a href="projects.html" class="">Projects</a></li>
+                <li><a href="contact.html" class="">Contact</a></li>
+            </ul>
+        </nav>
+
+        <div class="social-img-bar">
+            <a href="https://www.linkedin.com/in/balkrushna-tade-785460202/" target="_blank" title="LinkedIn">
+                <img src="linkdin.png" alt="LinkedIn" onerror="this.outerHTML='<i class=\'fab fa-linkedin fa-2x\' style=\'color:#fff\'></i>'">
+            </a>
+            <a href="https://github.com/Krishna2270" target="_blank" title="GitHub">
+                <img src="git.jpg" alt="GitHub" onerror="this.outerHTML='<i class=\'fab fa-github fa-2x\' style=\'color:#fff\'></i>'">
+            </a>
+            <a href="https://www.hackerrank.com/profile/tadekrishna631" target="_blank" title="HackerRank">
+                <img src="HK.jpg" alt="HackerRank" onerror="this.outerHTML='<i class=\'fab fa-hackerrank fa-2x\' style=\'color:#fff\'></i>'">
+            </a>
+            <a href="mailto:tadekrishna631@gmail.com" title="Gmail">
+                <img src="gmail.png" alt="Gmail" onerror="this.outerHTML='<i class=\'fas fa-envelope fa-2x\' style=\'color:#fff\'></i>'">
+            </a>
+        </div>
+    </header>
+
+    <div id="menu" class="fas fa-bars"></div>
+
+    
+    <section class="home" id="home">
+        <h3 data-editable="true" id="home-greeting">HI THERE !</h3>
+        <h1>I'M <span data-editable="true" id="home-title-name">Balkrushna Tade</span></h1>
+        <p data-editable="true" id="home-objective">
+            Recent B.Tech passout in Electronics &amp; Computer Science Engineering (PVPIT, Sangli — DBATU) and Diploma graduate in Computer Science Engineering, currently working as a <strong>Freelance Data Analyst &amp; Software Developer</strong>. Hands-on experience in Python data analytics, SQL/MySQL/Oracle database management, Power BI &amp; Google Sheets dashboards, and full-stack web development (Java, C#, HTML/CSS/JavaScript).
+        </p>
+        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.5rem;">
+            <a href="about.html"><button class="btn">About Me <i class="fas fa-user"></i></button></a>
+            <a href="projects.html"><button class="btn">My Projects <i class="fas fa-laptop-code"></i></button></a>
+            <a href="CV.pdf" download="Balkrushna_Tade_CV.pdf" target="_blank">
+                <button class="btn">Download CV (PDF) <i class="fas fa-download"></i></button>
+            </a>
+        </div>
+    </section>
+
+
+    
+
+    <footer>
+        <p>© 2026 Balkrushna Tade | All Rights Reserved</p>
+    </footer>
+
+    <!-- Admin Login Modal -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal-box">
+            <h3><i class="fas fa-user-shield"></i> Admin Login</h3>
+            <p style="font-size: 1.3rem; color: #ccc; margin-bottom: 1rem;">Log in to edit text directly on any page, add items, or view hidden Contact CSV submissions.</p>
+            <input type="text" id="admin-user" placeholder="Username / Email (tadekrishna631@gmail.com)">
+            <input type="password" id="admin-pass" placeholder="Password (krishna@123)">
+            <p id="login-error" style="color: #e74c3c; font-size: 1.3rem; display: none;">Invalid credentials! Try again.</p>
+            <div class="modal-actions">
+                <button class="btn-small btn-danger" onclick="closeLoginModal()">Cancel</button>
+                <button class="btn-small" onclick="verifyAdminLogin()">Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Element Modal -->
+    <div class="modal-overlay" id="add-modal">
+        <div class="modal-box">
+            <h3>Add New Portfolio Item</h3>
+            <input type="hidden" id="add-target-id">
+            <input type="text" id="add-item-period" placeholder="Year / Timeframe (e.g., 2025 - 2026)" style="display:none;">
+            <input type="text" id="add-item-heading" placeholder="Title / Heading" required>
+            <textarea id="add-item-desc" rows="4" placeholder="Description / Details" required></textarea>
+            <div class="modal-actions">
+                <button class="btn-small btn-danger" onclick="closeAddModal()">Cancel</button>
+                <button class="btn-small" onclick="confirmAddItem()">Add to Site</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
