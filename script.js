@@ -193,6 +193,8 @@ function confirmAddItem() {
     const dataEl = document.getElementById('add-item-data');
     const jpgFile = (jpgEl && jpgEl.value.trim()) ? jpgEl.value.trim() : 'project1_report.jpg';
     const dataFile = (dataEl && dataEl.value.trim()) ? dataEl.value.trim() : 'project1_telemetry_data.csv';
+    const safeJpgFile = sanitizeResourceUrl(jpgFile, 'project1_report.jpg');
+    const safeDataFile = sanitizeResourceUrl(dataFile, 'project1_telemetry_data.csv');
     const period = document.getElementById('add-item-period').value.trim() || '2026';
 
     if (!heading || !desc) {
@@ -222,19 +224,19 @@ function confirmAddItem() {
 
         const preview = card.querySelector('.report-preview-box');
         const img = document.createElement('img');
-        img.setAttribute('src', jpgFile);
+        img.setAttribute('src', safeJpgFile);
         img.setAttribute('alt', heading + ' Visualization Report');
         preview.appendChild(img);
 
         const reportTitle = heading + ' - Visualization Report';
-        const openReport = (event) => openReportViewer(jpgFile, reportTitle, dataFile, event);
+        const openReport = (event) => openReportViewer(safeJpgFile, reportTitle, safeDataFile, event);
         img.onclick = openReport;
 
         const actionLinks = card.querySelectorAll('.project-action-links a');
         const viewButton = card.querySelector('.project-action-links button');
         viewButton.onclick = openReport;
-        actionLinks[0].setAttribute('href', jpgFile);
-        actionLinks[1].setAttribute('href', dataFile);
+        actionLinks[0].setAttribute('href', safeJpgFile);
+        actionLinks[1].setAttribute('href', safeDataFile);
         actionLinks.forEach(link => {
             link.onclick = (event) => event.stopPropagation();
         });
@@ -620,6 +622,17 @@ function escapeHtmlAttribute(str) {
         .replace(/'/g, '&#39;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+}
+
+function sanitizeResourceUrl(value, fallback) {
+    try {
+        const url = new URL(String(value || ''), document.baseURI);
+        if (url.protocol === 'http:' || url.protocol === 'https:' ||
+            (url.protocol === 'file:' && document.baseURI.startsWith('file:'))) {
+            return url.href;
+        }
+    } catch (_) {}
+    return fallback;
 }
 
 function buildProjectWorkspace(projId) {
