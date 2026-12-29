@@ -193,6 +193,8 @@ function confirmAddItem() {
     const dataEl = document.getElementById('add-item-data');
     const jpgFile = (jpgEl && jpgEl.value.trim()) ? jpgEl.value.trim() : 'project1_report.jpg';
     const dataFile = (dataEl && dataEl.value.trim()) ? dataEl.value.trim() : 'project1_telemetry_data.csv';
+    const safeJpgFile = sanitizeResourceUrl(jpgFile, 'project1_report.jpg');
+    const safeDataFile = sanitizeResourceUrl(dataFile, 'project1_telemetry_data.csv');
     const period = document.getElementById('add-item-period').value.trim() || '2026';
 
     if (!heading || !desc) {
@@ -206,54 +208,46 @@ function confirmAddItem() {
     if (targetId === 'edu-list') {
         const box = document.createElement('div');
         box.className = 'box expandable-card';
-        box.innerHTML = `
-            <i class="fas fa-graduation-cap"></i>
-            <span data-editable="true" contenteditable="true">${period}</span>
-            <h3 data-editable="true" contenteditable="true">${heading}</h3>
-            <p class="card-summary" data-editable="true" contenteditable="true">${desc}</p>
-            <div class="card-more-details">
-                <p data-editable="true" contenteditable="true">${details || 'Additional details and key achievements.'}</p>
-            </div>
-            <div class="toggle-indicator"><span>Click for Brief Details</span> <i class="fas fa-chevron-down"></i></div>
-        `;
+        box.innerHTML = '<i class="fas fa-graduation-cap"></i><span data-editable="true" contenteditable="true"></span><h3 data-editable="true" contenteditable="true"></h3><p class="card-summary" data-editable="true" contenteditable="true"></p><div class="card-more-details"><p data-editable="true" contenteditable="true"></p></div><div class="toggle-indicator"><span>Click for Brief Details</span> <i class="fas fa-chevron-down"></i></div>';
+        box.querySelector('span').textContent = period;
+        box.querySelector('h3').textContent = heading;
+        box.querySelector('.card-summary').textContent = desc;
+        box.querySelector('.card-more-details p').textContent = details || 'Additional details and key achievements.';
         container.prepend(box);
     } else if (targetId === 'projects-list') {
         const card = document.createElement('div');
         card.className = 'card-item expandable-card';
-        card.innerHTML = `
-            <h3 data-editable="true" contenteditable="true">${heading}</h3>
-            <p class="card-summary" data-editable="true" contenteditable="true">${desc}</p>
-            <div class="card-more-details">
-                <p data-editable="true" contenteditable="true">${details || 'Full project technical workflow and visualization outputs.'}</p>
-                <div class="report-preview-box">
-                    <img src="${jpgFile}" alt="${heading} Visualization Report" onclick="openReportViewer('${jpgFile}', '${heading} - Visualization Report', '${dataFile}', event)">
-                </div>
-                <div class="project-action-links">
-                    <button type="button" class="btn-report" onclick="openReportViewer('${jpgFile}', '${heading} - Visualization Report', '${dataFile}', event)">
-                        <i class="fas fa-chart-bar"></i> View Visualization (.JPG)
-                    </button>
-                    <a href="${jpgFile}" target="_blank" class="btn-report secondary" onclick="event.stopPropagation();">
-                        <i class="fas fa-external-link-alt"></i> Open Main JPG File
-                    </a>
-                    <a href="${dataFile}" target="_blank" download class="btn-report secondary" onclick="event.stopPropagation();">
-                        <i class="fas fa-database"></i> Project Data (.CSV)
-                    </a>
-                </div>
-            </div>
-            <div class="toggle-indicator"><span>Click for Brief Details & Report</span> <i class="fas fa-chevron-down"></i></div>
-        `;
+        card.innerHTML = '<h3 data-editable="true" contenteditable="true"></h3><p class="card-summary" data-editable="true" contenteditable="true"></p><div class="card-more-details"><p data-editable="true" contenteditable="true"></p><div class="report-preview-box"></div><div class="project-action-links"><button type="button" class="btn-report"><i class="fas fa-chart-bar"></i> View Visualization (.JPG)</button><a target="_blank" class="btn-report secondary"><i class="fas fa-external-link-alt"></i> Open Main JPG File</a><a target="_blank" download class="btn-report secondary"><i class="fas fa-database"></i> Project Data (.CSV)</a></div></div><div class="toggle-indicator"><span>Click for Brief Details &amp; Report</span> <i class="fas fa-chevron-down"></i></div>';
+        card.querySelector('h3').textContent = heading;
+        card.querySelector('.card-summary').textContent = desc;
+        card.querySelector('.card-more-details p').textContent = details || 'Full project technical workflow and visualization outputs.';
+
+        const preview = card.querySelector('.report-preview-box');
+        const img = document.createElement('img');
+        img.setAttribute('src', safeJpgFile);
+        img.setAttribute('alt', heading + ' Visualization Report');
+        preview.appendChild(img);
+
+        const reportTitle = heading + ' - Visualization Report';
+        const openReport = (event) => openReportViewer(safeJpgFile, reportTitle, safeDataFile, event);
+        img.onclick = openReport;
+
+        const actionLinks = card.querySelectorAll('.project-action-links a');
+        const viewButton = card.querySelector('.project-action-links button');
+        viewButton.onclick = openReport;
+        actionLinks[0].setAttribute('href', safeJpgFile);
+        actionLinks[1].setAttribute('href', safeDataFile);
+        actionLinks.forEach(link => {
+            link.onclick = (event) => event.stopPropagation();
+        });
         container.appendChild(card);
     } else {
         const card = document.createElement('div');
         card.className = 'card-item expandable-card';
-        card.innerHTML = `
-            <h3 data-editable="true" contenteditable="true">${heading}</h3>
-            <p class="card-summary" data-editable="true" contenteditable="true">${desc}</p>
-            <div class="card-more-details">
-                <p data-editable="true" contenteditable="true">${details || 'Click in Admin Edit Mode to add full technical details.'}</p>
-            </div>
-            <div class="toggle-indicator"><span>Click for Brief Details</span> <i class="fas fa-chevron-down"></i></div>
-        `;
+        card.innerHTML = '<h3 data-editable="true" contenteditable="true"></h3><p class="card-summary" data-editable="true" contenteditable="true"></p><div class="card-more-details"><p data-editable="true" contenteditable="true"></p></div><div class="toggle-indicator"><span>Click for Brief Details</span> <i class="fas fa-chevron-down"></i></div>';
+        card.querySelector('h3').textContent = heading;
+        card.querySelector('.card-summary').textContent = desc;
+        card.querySelector('.card-more-details p').textContent = details || 'Click in Admin Edit Mode to add full technical details.';
         container.appendChild(card);
     }
 
@@ -621,38 +615,68 @@ function escapeHtmlText(str) {
         .replace(/>/g, '&gt;');
 }
 
+function escapeHtmlAttribute(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function sanitizeResourceUrl(value, fallback) {
+    try {
+        const url = new URL(String(value || ''), document.baseURI);
+        if (url.protocol === 'http:' || url.protocol === 'https:' ||
+            (url.protocol === 'file:' && document.baseURI.startsWith('file:'))) {
+            return url.href;
+        }
+    } catch (_) {}
+    return fallback;
+}
+
 function buildProjectWorkspace(projId) {
     const proj = PROJECT_REPOS[projId];
     const container = document.getElementById('workspace-' + projId);
     if (!proj || !container || container.dataset.built === 'true') return;
 
+    const safeProjId = escapeHtmlAttribute(projId);
+    const safeFolder = escapeHtmlText(proj.folder);
+    const safeReadmePath = escapeHtmlAttribute(proj.readmePath);
+    const safeReadmeContent = escapeHtmlText(proj.readmeContent);
+    const safeGoogleSheetUrl = escapeHtmlAttribute(proj.googleSheetUrl);
+    const safeGithubUrl = escapeHtmlAttribute(proj.githubUrl);
+    const safeGithubText = escapeHtmlText(proj.githubUrl);
+
     const sourceTabsHtml = proj.sourceFiles.map((f, idx) =>
-        `<button class="source-tab ${idx === 0 ? 'active' : ''}" onclick="selectSourceFile('${projId}', ${idx}, this)">
-            <i class="fas ${f.type === 'csv' ? 'fa-table' : 'fa-file-code'}"></i> ${f.name}
+        `<button class="source-tab ${idx === 0 ? 'active' : ''}" onclick="selectSourceFile('${safeProjId}', ${idx}, this)">
+            <i class="fas ${f.type === 'csv' ? 'fa-table' : 'fa-file-code'}"></i> ${escapeHtmlText(f.name)}
         </button>`
     ).join('');
 
     const firstFile = proj.sourceFiles[0];
+    const safeFirstFilePath = escapeHtmlAttribute(firstFile.path);
+    const safeFirstFileName = escapeHtmlAttribute(firstFile.name);
 
     container.innerHTML = `
         <div class="adjust-toolbar">
-            <span><i class="fas fa-sliders-h" style="color:var(--yellow)"></i> Adjustable Files Workspace — <strong>${proj.folder}/</strong></span>
+            <span><i class="fas fa-sliders-h" style="color:var(--yellow)"></i> Adjustable Files Workspace — <strong>${safeFolder}/</strong></span>
             <div class="adjust-controls">
-                <button class="adjust-btn active" onclick="setWorkspaceLayout('${projId}', 'grid', this)"><i class="fas fa-th-large"></i> Grid View</button>
-                <button class="adjust-btn" onclick="setWorkspaceLayout('${projId}', 'stacked', this)"><i class="fas fa-bars"></i> Full Width</button>
-                <a href="reports.html?project=${projId}" class="adjust-btn" style="text-decoration:none;"><i class="fas fa-chart-bar"></i> Reports Hub</a>
-                <button class="adjust-btn" onclick="toggleProjectFolder('${projId}', event)"><i class="fas fa-compress-alt"></i> Collapse</button>
+                <button class="adjust-btn active" onclick="setWorkspaceLayout('${safeProjId}', 'grid', this)"><i class="fas fa-th-large"></i> Grid View</button>
+                <button class="adjust-btn" onclick="setWorkspaceLayout('${safeProjId}', 'stacked', this)"><i class="fas fa-bars"></i> Full Width</button>
+                <a href="reports.html?project=${safeProjId}" class="adjust-btn" style="text-decoration:none;"><i class="fas fa-chart-bar"></i> Reports Hub</a>
+                <button class="adjust-btn" onclick="toggleProjectFolder('${safeProjId}', event)"><i class="fas fa-compress-alt"></i> Collapse</button>
             </div>
         </div>
 
-        <div class="adjustable-grid" id="grid-${projId}">
+        <div class="adjustable-grid" id="grid-${safeProjId}">
             <!-- 1. README File -->
             <div class="file-block">
                 <h4>
                     <span><i class="fas fa-book"></i> 1. README File</span>
-                    <a href="${proj.readmePath}" target="_blank" class="adjust-btn" style="text-decoration:none;"><i class="fas fa-external-link-alt"></i> Open README.md</a>
+                    <a href="${safeReadmePath}" target="_blank" class="adjust-btn" style="text-decoration:none;"><i class="fas fa-external-link-alt"></i> Open README.md</a>
                 </h4>
-                <div class="code-viewer">${escapeHtmlText(proj.readmeContent)}</div>
+                <div class="code-viewer">${safeReadmeContent}</div>
             </div>
 
             <!-- 2. Source Files -->
@@ -660,16 +684,16 @@ function buildProjectWorkspace(projId) {
                 <h4>
                     <span><i class="fas fa-code"></i> 2. Source Files</span>
                     <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-                        <a href="${proj.googleSheetUrl}" target="_blank" class="adjust-btn active" style="text-decoration:none;">
+                        <a href="${safeGoogleSheetUrl}" target="_blank" class="adjust-btn active" style="text-decoration:none;">
                             <i class="fas fa-table"></i> Open .CSV in Google Sheets
                         </a>
-                        <a id="src-download-${projId}" href="${firstFile.path}" download="${firstFile.name}" class="adjust-btn" style="text-decoration:none;">
+                        <a id="src-download-${safeProjId}" href="${safeFirstFilePath}" download="${safeFirstFileName}" class="adjust-btn" style="text-decoration:none;">
                             <i class="fas fa-download"></i> Download
                         </a>
                     </div>
                 </h4>
                 <div class="source-tabs">${sourceTabsHtml}</div>
-                <div class="code-viewer" id="src-viewer-${projId}">${escapeHtmlText(firstFile.content)}</div>
+                <div class="code-viewer" id="src-viewer-${safeProjId}">${escapeHtmlText(firstFile.content)}</div>
             </div>
 
             <!-- 3. GitHub Link Address -->
@@ -678,10 +702,10 @@ function buildProjectWorkspace(projId) {
                     <span><i class="fab fa-github"></i> 3. GitHub Link Address</span>
                 </h4>
                 <div class="github-box">
-                    <a href="${proj.githubUrl}" target="_blank" class="gh-url" id="gh-link-${projId}">${proj.githubUrl}</a>
+                    <a href="${safeGithubUrl}" target="_blank" class="gh-url" id="gh-link-${safeProjId}">${safeGithubText}</a>
                     <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
-                        <a href="${proj.githubUrl}" target="_blank" class="adjust-btn active" style="text-decoration:none;"><i class="fab fa-github"></i> Open Repo</a>
-                        <button class="adjust-btn" onclick="copyGithubUrl('${proj.githubUrl}', this)"><i class="fas fa-copy"></i> Copy Link</button>
+                        <a href="${safeGithubUrl}" target="_blank" class="adjust-btn active" style="text-decoration:none;"><i class="fab fa-github"></i> Open Repo</a>
+                        <button class="adjust-btn" onclick="copyGithubUrl('${safeGithubUrl}', this)"><i class="fas fa-copy"></i> Copy Link</button>
                     </div>
                 </div>
             </div>
@@ -696,20 +720,20 @@ function buildProjectWorkspace(projId) {
                     Visualization reports are generated on-demand from the project&rsquo;s CSV source and opened directly in <strong>.JPG</strong> format, while raw <strong>.CSV</strong> data opens in <strong>Google Sheets</strong>.
                 </p>
                 <div class="viz-actions">
-                    <button class="adjust-btn active" onclick="openVisualizationReportInJpg('${projId}', false)">
+                    <button class="adjust-btn active" onclick="openVisualizationReportInJpg('${safeProjId}', false)">
                         <i class="fas fa-file-image"></i> View Visualization Report (Open in JPG)
                     </button>
-                    <button class="adjust-btn" onclick="openVisualizationReportInJpg('${projId}', true)">
+                    <button class="adjust-btn" onclick="openVisualizationReportInJpg('${safeProjId}', true)">
                         <i class="fas fa-external-link-alt"></i> Open JPG in New Tab
                     </button>
-                    <a href="${proj.googleSheetUrl}" target="_blank" class="adjust-btn active" style="text-decoration:none;">
+                    <a href="${safeGoogleSheetUrl}" target="_blank" class="adjust-btn active" style="text-decoration:none;">
                         <i class="fas fa-file-excel"></i> Open Project Data (.CSV) in Google Sheets
                     </a>
-                    <a href="reports.html?project=${projId}" class="adjust-btn" style="text-decoration:none;">
+                    <a href="reports.html?project=${safeProjId}" class="adjust-btn" style="text-decoration:none;">
                         <i class="fas fa-chart-bar"></i> Open in Reports Page
                     </a>
                 </div>
-                <div class="convert-status" id="status-${projId}"></div>
+                <div class="convert-status" id="status-${safeProjId}"></div>
             </div>
         </div>
     `;
